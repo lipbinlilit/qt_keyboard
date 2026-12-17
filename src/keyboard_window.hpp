@@ -25,5 +25,11 @@ namespace pve {
 
 		private slots:
 			void process_key(const int key);
+			void on_backspace_clicked();
+			void on_enter_clicked();
+			void on_space_clicked();
+
+		private:
+			void cheer_up();
 	};
 }

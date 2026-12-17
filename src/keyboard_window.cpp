@@ -36,6 +36,9 @@ KeyBoardWindow::KeyBoardWindow(QWidget* parent) : QWidget(parent) {
     main_layout->addWidget(keyboard);
 
 	connect(keyboard, &KeyBoard::key_clicked, this, &KeyBoardWindow::process_key);
+	connect(keyboard, &KeyBoard::backspace_clicked, this, &KeyBoardWindow::on_backspace_clicked);
+	connect(keyboard, &KeyBoard::enter_clicked, this, &KeyBoardWindow::on_enter_clicked);
+	connect(keyboard, &KeyBoard::space_clicked, this, &KeyBoardWindow::on_space_clicked);
 }
 
 void KeyBoardWindow::keyPressEvent(QKeyEvent* event) {
@@ -44,28 +47,37 @@ void KeyBoardWindow::keyPressEvent(QKeyEvent* event) {
 }
 
 void KeyBoardWindow::process_key(const int key) {
+	if (keyboard->is_key_allowed(key)) {
+		cheer_up();
+		display->setText(display->text() + keyboard->get_key_text(key));
+		keyboard->animate_button(key);
+	}
+}
+
+void KeyBoardWindow::on_backspace_clicked() {
+	cheer_up();
+	QString text = display->text();
+	text.chop(1);
+	display->setText(text);
+	keyboard->animate_backspace();
+}
+
+void KeyBoardWindow::on_enter_clicked() {
+	cheer_up();
+	display->clear();
+	keyboard->animate_enter();
+}
+
+void KeyBoardWindow::on_space_clicked() {
+	cheer_up();
+	display->setText(display->text() + " ");
+	keyboard->animate_space();
+}
+
+void KeyBoardWindow::cheer_up() {
 	if (display->text() == "Помоги мне заработать лучше...") {
 		display->clear();
 		image->setPixmap(QPixmap("img/veselii-smail.png"));
 		setWindowTitle("Весёлая Клавиатура");
-	}
-
-	if (keyboard->is_key_allowed(key)) {
-		display->setText(display->text() + keyboard->get_key_text(key));
-		keyboard->animate_button(key);
-	}
-	else if(key==32){
-		display->setText(display->text() + keyboard->get_key_text(key) + " ");
-		keyboard->animate_button(key);
-	}
-	else if(key==8){
-		QString text = display->text();
-		text.chop(1);
-		display->setText(text);
-		keyboard->animate_button(key);
-	}
-	else if(key==13){
-		display->clear();
-		keyboard->animate_button(key);
 	}
 }
