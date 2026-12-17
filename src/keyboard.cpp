@@ -1,5 +1,8 @@
 #include "keyboard.hpp"
 
+#include <QKeySequence>
+#include <QShortcut>
+
 using pve::KeyBoard;
 
 KeyBoard::KeyBoard(const int width, QWidget* parent) 
@@ -14,7 +17,7 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 	// 1-я линия
 	create_buttons(keyboard_data->get_line1(), keys_layout, 0, 0);
 	
-	KeyBoardButton* backspace_btn = new KeyBoardButton("Удалить");
+	backspace_btn = new KeyBoardButton("Удалить");
 	backspace_btn->setMinimumSize(2 * button_width, button_width);
 	buttons[8] = backspace_btn;
 	keys_layout->addWidget(backspace_btn, 0, 26, 2, 3);
@@ -33,7 +36,7 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 	
 	create_buttons(keyboard_data->get_line3(), keys_layout, 4, 4);
 	
-	KeyBoardButton* enter_btn = new KeyBoardButton("Enter");
+	enter_btn = new KeyBoardButton("Enter");
 	enter_btn->setMinimumSize(2 * button_width, button_width);
 	buttons[13] = enter_btn;
 	keys_layout->addWidget(enter_btn, 4, 26, 2, 3);
@@ -50,7 +53,7 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 	keys_layout->addWidget(right_shift_btn, 6, 25, 2, 4);
 
 	// 5-я линия
-	KeyBoardButton* space = new KeyBoardButton();
+	space = new KeyBoardButton();
 	buttons[32] = space;
 	space->setMinimumSize(8 * button_width, button_width);
 	keys_layout->addWidget(space, 8, 7, 2, 16);
@@ -60,10 +63,32 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 			emit key_clicked(code);
 		});
 	}
+
+	connect(backspace_btn, &KeyBoardButton::mouse_clicked, this, &KeyBoard::backspace_clicked);
+	connect(new QShortcut(QKeySequence(Qt::Key_Backspace), this), &QShortcut::activated, this, &KeyBoard::backspace_clicked);
+
+	connect(enter_btn, &KeyBoardButton::mouse_clicked, this, &KeyBoard::enter_clicked);
+	connect(new QShortcut(QKeySequence(Qt::Key_Return), this), &QShortcut::activated, this, &KeyBoard::enter_clicked);
+	connect(new QShortcut(QKeySequence(Qt::Key_Enter), this), &QShortcut::activated, this, &KeyBoard::enter_clicked);
+
+	connect(space, &KeyBoardButton::mouse_clicked, this, &KeyBoard::space_clicked);
+	connect(new QShortcut(QKeySequence(Qt::Key_Space), this), &QShortcut::activated, this, &KeyBoard::space_clicked);
 }
 
 void KeyBoard::animate_button(const int code) {
 	buttons.at(code)->animateClick();
+}
+
+void KeyBoard::animate_backspace() {
+	backspace_btn->animateClick();
+}
+
+void KeyBoard::animate_enter() {
+	enter_btn->animateClick();
+}
+
+void KeyBoard::animate_space() {
+	space->animateClick();
 }
 
 QString KeyBoard::get_key_text(const int code) const {
